@@ -1,0 +1,551 @@
+@import "tailwindcss";
+@import "@fontsource-variable/geist-mono";
+
+@font-face {
+  font-family: "Geist Variable";
+  font-weight: 100 900;
+  font-display: swap;
+  src: url("./fonts/geist-latin-wght-normal.woff2") format("woff2");
+}
+
+@custom-variant dark (&:is(.dark *));
+
+/* -------------------------------------------------------------------------
+   Theme tokens
+   Base: coss ui neutral system (https://coss.com/ui) + Fieldstone additions:
+   --brand, --canvas, --module-*, tuned chart palette, motion + elevation.
+   ------------------------------------------------------------------------- */
+
+@theme inline {
+  --font-sans: "Geist Variable", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-heading: "Geist Variable", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: "Geist Mono Variable", ui-monospace, "SFMono-Regular", "Cascadia Code", monospace;
+
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-info: var(--info);
+  --color-info-foreground: var(--info-foreground);
+  --color-success: var(--success);
+  --color-success-foreground: var(--success-foreground);
+  --color-warning: var(--warning);
+  --color-warning-foreground: var(--warning-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+
+  /* Fieldstone additions */
+  --color-brand-soft: var(--brand-soft);
+  --color-brand-text: var(--brand-text);
+  --color-brand: var(--brand);
+  --color-brand-foreground: var(--brand-foreground);
+  /* A company's own brand colour. Set `--tenant` on a wrapper (customer estimator); falls back to the platform brand. */
+  --color-tenant: var(--tenant, var(--brand));
+  --color-canvas: var(--canvas);
+  --color-subtle: var(--subtle);
+  --color-faint: var(--faint);
+
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+  --color-chart-3: var(--chart-3);
+  --color-chart-4: var(--chart-4);
+  --color-chart-5: var(--chart-5);
+  --color-chart-grid: var(--chart-grid);
+
+  --color-module-hvac: var(--module-hvac);
+  --color-module-plumbing: var(--module-plumbing);
+  --color-module-roofing: var(--module-roofing);
+  --color-module-renovation: var(--module-renovation);
+  --color-module-electrical: var(--module-electrical);
+  --color-module-landscaping: var(--module-landscaping);
+  --color-module-pest-control: var(--module-pest-control);
+  --color-module-cleaning: var(--module-cleaning);
+  --color-module-garage-door: var(--module-garage-door);
+  --color-module-painting: var(--module-painting);
+
+  --color-code: var(--code);
+  --color-code-highlight: var(--code-highlight);
+  --code-foreground: var(--code-foreground);
+
+  --color-sidebar: var(--sidebar);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-ring: var(--sidebar-ring);
+
+  --radius-sm: calc(var(--radius) * 0.6);
+  --radius-md: calc(var(--radius) * 0.8);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) * 1.4);
+  --radius-2xl: calc(var(--radius) * 1.8);
+  --radius-3xl: calc(var(--radius) * 2.2);
+  --radius-4xl: calc(var(--radius) * 2.6);
+
+  /* `md` is 800px, the same line `useIsMobile()` draws (src/hooks/use-media-query.ts),
+     so CSS and JS always agree on which layout a tablet gets. */
+  --breakpoint-md: 50rem;
+
+  /* Motion */
+  --ease-out-quint: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-in-out-quart: cubic-bezier(0.76, 0, 0.24, 1);
+  --ease-spring: cubic-bezier(0.34, 1.36, 0.64, 1);
+
+  --animate-skeleton: skeleton 2s -1s infinite linear;
+  --animate-toast-success-odd: toast-success-odd 0.32s cubic-bezier(0.5, 1, 0.89, 1);
+  --animate-toast-success-even: toast-success-even 0.32s cubic-bezier(0.5, 1, 0.89, 1);
+  --animate-toast-error-odd: toast-error-odd 0.28s cubic-bezier(0.5, 1, 0.89, 1);
+  --animate-toast-error-even: toast-error-even 0.28s cubic-bezier(0.5, 1, 0.89, 1);
+  --animate-caret-blink: 1s ease-out infinite caret-blink;
+  --animate-fade-in: fade-in 0.3s var(--ease-out-quint) both;
+  --animate-pop: pop 0.28s var(--ease-spring) both;
+  --animate-pulse-ring: pulse-ring 1.8s var(--ease-out-quint) infinite;
+  --animate-pulse-halo: pulse-halo 1.8s var(--ease-out-quint) infinite;
+  --animate-shimmer: shimmer 2.4s linear infinite;
+  --animate-marquee: marquee var(--marquee-duration, 32s) linear infinite;
+
+  @keyframes skeleton {
+    to {
+      background-position: -200% 0;
+    }
+  }
+  @keyframes toast-success-odd {
+    0% { scale: 1; }
+    30% { scale: 1.025; }
+    60% { scale: 0.99; }
+    100% { scale: 1; }
+  }
+  @keyframes toast-success-even {
+    0% { scale: 1; }
+    30% { scale: 1.025; }
+    60% { scale: 0.99; }
+    100% { scale: 1; }
+  }
+  @keyframes toast-error-odd {
+    0% { translate: 0 0; }
+    25% { translate: -3px 0; }
+    50% { translate: 3px 0; }
+    75% { translate: -3px 0; }
+    100% { translate: 0 0; }
+  }
+  @keyframes toast-error-even {
+    0% { translate: 0 0; }
+    25% { translate: -3px 0; }
+    50% { translate: 3px 0; }
+    75% { translate: -3px 0; }
+    100% { translate: 0 0; }
+  }
+  @keyframes caret-blink {
+    0%, 70%, to { opacity: 1; }
+    20%, 50% { opacity: 0; }
+  }
+  @keyframes fade-in {
+    from { opacity: 0; }
+    to { opacity: 1; }
+  }
+  @keyframes enter {
+    from {
+      opacity: 0;
+      translate: 0 8px;
+    }
+    to {
+      opacity: 1;
+      translate: 0 0;
+    }
+  }
+  @keyframes pop {
+    from {
+      opacity: 0;
+      scale: 0.94;
+    }
+    to {
+      opacity: 1;
+      scale: 1;
+    }
+  }
+  @keyframes pulse-ring {
+    0% {
+      box-shadow: 0 0 0 0 color-mix(in srgb, currentColor 45%, transparent);
+    }
+    70%, 100% {
+      box-shadow: 0 0 0 6px color-mix(in srgb, currentColor 0%, transparent);
+    }
+  }
+  /*
+   * pulse-ring drawn by the compositor, for a 0.5rem dot: a disc of the dot's colour (a pseudo-element over
+   * it) grows 6px past its edge (scale 2.5) as it fades. Only transform and opacity animate, so a running
+   * pulse costs the main thread nothing — box-shadow repaints the page's layers every frame.
+   */
+  @keyframes pulse-halo {
+    0% {
+      transform: scale(1);
+      opacity: 0.45;
+    }
+    70%, 100% {
+      transform: scale(2.5);
+      opacity: 0;
+    }
+  }
+  @keyframes shimmer {
+    from { background-position: 200% 0; }
+    to { background-position: -200% 0; }
+  }
+  @keyframes marquee {
+    from { translate: 0 0; }
+    to { translate: -50% 0; }
+  }
+}
+
+:root {
+  --radius: 0.5625rem;
+
+  /* Surfaces */
+  --background: #ffffff;
+  --foreground: #18181a;
+  --canvas: #fafaf9;
+  --card: #ffffff;
+  --card-foreground: var(--foreground);
+  --popover: #ffffff;
+  --popover-foreground: var(--foreground);
+
+  /* Ink scale helpers: subtle = secondary text on tinted bg, faint = hairlines/disabled */
+  --subtle: var(--color-neutral-600);
+  --faint: var(--color-neutral-300);
+
+  /* Actions */
+  --primary: #18181a;
+  --primary-foreground: #fff;
+  --secondary: --alpha(var(--color-black) / 4%);
+  --secondary-foreground: var(--foreground);
+  --muted: #f4f4f3;
+  --muted-foreground: #666669;
+  --accent: --alpha(var(--color-black) / 4%);
+  --accent-foreground: var(--foreground);
+  --border: rgb(12 12 13 / 0.1);
+  --input: rgb(12 12 13 / 0.16);
+  --ring: #f47230;
+
+  /* Brand accent — used sparingly: logo, live values, key highlights */
+  --brand: #f47230;
+  --brand-soft: #fef1e9;
+  --brand-text: #c24705;
+  --brand-foreground: var(--color-white);
+
+  /* Status */
+  --destructive: #dc3c3d;
+  --destructive-foreground: #b32526;
+  --info: #257de0;
+  --info-foreground: #1757ac;
+  --success: #0aac23;
+  --success-foreground: #006c10;
+  --warning: #fbb315;
+  --warning-foreground: #7a5200;
+
+  /* Charts: 1 = brand, 2 = ink, 3 = soft neutral, 4/5 = supporting hues */
+  --chart-1: var(--brand);
+  --chart-2: var(--color-neutral-800);
+  --chart-3: var(--color-neutral-400);
+  --chart-4: var(--color-teal-600);
+  --chart-5: var(--color-violet-500);
+  --chart-grid: --alpha(var(--color-black) / 6%);
+
+  /* Industry modules */
+  --module-hvac: var(--color-sky-500);
+  --module-plumbing: var(--color-teal-500);
+  --module-roofing: var(--color-slate-500);
+  --module-renovation: var(--color-violet-500);
+  --module-electrical: var(--color-yellow-500);
+  --module-landscaping: var(--color-green-500);
+  --module-pest-control: var(--color-rose-500);
+  --module-cleaning: var(--color-cyan-500);
+  --module-garage-door: var(--color-indigo-500);
+  --module-painting: var(--color-fuchsia-500);
+
+  --code: var(--color-white);
+  --code-foreground: var(--foreground);
+  --code-highlight: --alpha(var(--color-black) / 4%);
+
+  /* Sidebar (inset layout: wrapper + sidebar share this, content panel is --background) */
+  --sidebar: var(--canvas);
+  --sidebar-foreground: var(--foreground);
+  --sidebar-primary: var(--color-neutral-800);
+  --sidebar-primary-foreground: var(--color-neutral-50);
+  --sidebar-accent: --alpha(var(--color-black) / 5%);
+  --sidebar-accent-foreground: var(--foreground);
+  --sidebar-border: var(--border);
+  --sidebar-ring: var(--ring);
+}
+
+.dark {
+  --background: #191919;
+  --foreground: #efefef;
+  --canvas: #0c0c0d;
+  --card: #191919;
+  --card-foreground: var(--foreground);
+  --popover: #191919;
+  --popover-foreground: var(--foreground);
+
+  --subtle: var(--color-neutral-300);
+  --faint: var(--color-neutral-700);
+
+  --primary: #f1f1f2;
+  --primary-foreground: #18181a;
+  --secondary: --alpha(var(--color-white) / 4%);
+  --secondary-foreground: var(--foreground);
+  --muted: #222223;
+  /* A touch lighter than coss's 90% so small muted text stays ≥ 4.5:1 on cards and on muted fills (WCAG AA). */
+  --muted-foreground: #a6a6ab;
+  --accent: --alpha(var(--color-white) / 4%);
+  --accent-foreground: var(--foreground);
+  --border: rgb(255 255 255 / 0.11);
+  --input: rgb(255 255 255 / 0.17);
+  --ring: #fb9d59;
+
+  --brand: #e76624;
+  --brand-soft: #2e1d14;
+  --brand-text: #fb9d59;
+  --brand-foreground: var(--color-white);
+
+  --destructive: #dc3c3d;
+  --destructive-foreground: #f07778;
+  --info: #338ced;
+  --info-foreground: #7db7f5;
+  --success: #0aac23;
+  --success-foreground: #53c556;
+  --warning: #fbb315;
+  --warning-foreground: #f5c04a;
+
+  --chart-1: var(--brand);
+  --chart-2: var(--color-neutral-200);
+  --chart-3: var(--color-neutral-600);
+  --chart-4: var(--color-teal-400);
+  --chart-5: var(--color-violet-400);
+  --chart-grid: --alpha(var(--color-white) / 6%);
+
+  --module-hvac: var(--color-sky-400);
+  --module-plumbing: var(--color-teal-400);
+  --module-roofing: var(--color-slate-400);
+  --module-renovation: var(--color-violet-400);
+  --module-electrical: var(--color-yellow-400);
+  --module-landscaping: var(--color-green-400);
+  --module-pest-control: var(--color-rose-400);
+  --module-cleaning: var(--color-cyan-400);
+  --module-garage-door: var(--color-indigo-400);
+  --module-painting: var(--color-fuchsia-400);
+
+  --code: color-mix(in srgb, var(--background) 98%, var(--color-white));
+  --code-foreground: var(--foreground);
+  --code-highlight: --alpha(var(--color-white) / 4%);
+
+  --sidebar: var(--canvas);
+  --sidebar-foreground: var(--foreground);
+  --sidebar-primary: var(--color-neutral-100);
+  --sidebar-primary-foreground: var(--color-neutral-800);
+  --sidebar-accent: --alpha(var(--color-white) / 5%);
+  --sidebar-accent-foreground: var(--foreground);
+  --sidebar-border: var(--border);
+  --sidebar-ring: var(--ring);
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+
+  html {
+    @apply font-sans;
+    -webkit-text-size-adjust: 100%;
+    -webkit-tap-highlight-color: transparent;
+    color-scheme: light;
+  }
+
+  html.dark {
+    color-scheme: dark;
+  }
+
+  body {
+    @apply bg-background text-foreground antialiased;
+    font-optical-sizing: auto;
+    letter-spacing: -0.006em;
+    text-rendering: optimizeLegibility;
+    overscroll-behavior-y: none;
+  }
+
+  #root {
+    isolation: isolate;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    @apply font-heading tracking-tight;
+    text-wrap: balance;
+  }
+
+  code,
+  kbd,
+  samp,
+  pre {
+    font-family: var(--font-mono);
+  }
+
+  ::selection {
+    background: color-mix(in srgb, var(--brand) 22%, transparent);
+  }
+
+  /* Quiet, theme-aware scrollbars on fine pointers */
+  @media (pointer: fine) {
+    @supports selector(::-webkit-scrollbar) {
+      ::-webkit-scrollbar {
+        width: 6px;
+        height: 6px;
+      }
+
+      ::-webkit-scrollbar-thumb {
+        border: 1px solid transparent;
+        border-radius: 999px;
+        background: color-mix(in srgb, var(--foreground) 15%, transparent) padding-box;
+      }
+
+      ::-webkit-scrollbar-thumb:hover {
+        background-color: color-mix(in srgb, var(--foreground) 35%, transparent);
+      }
+
+      ::-webkit-scrollbar-corner {
+        background: transparent;
+      }
+    }
+
+    @supports not selector(::-webkit-scrollbar) {
+      * {
+        scrollbar-width: thin;
+        scrollbar-color: color-mix(in srgb, var(--foreground) 20%, transparent) transparent;
+      }
+    }
+  }
+}
+
+/* -------------------------------------------------------------------------
+   Utilities
+   ------------------------------------------------------------------------- */
+
+/* Staggered entrance: add `animate-enter` and set style={{ "--i": index }} */
+@utility animate-enter {
+  animation: enter 0.5s var(--ease-out-quint) both;
+  animation-delay: calc(var(--i, 0) * 45ms);
+  @media (prefers-reduced-motion: reduce) {
+    animation: none;
+  }
+}
+
+/* Tabular figures for money, counts and times */
+@utility nums {
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: "tnum" 1, "zero" 0;
+}
+
+@utility no-scrollbar {
+  scrollbar-width: none;
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+/* App-shell geometry. Layouts set --shell-top (top bar + margins) and
+   --shell-bottom (mobile tab bar + margins); full-height screens (kanban,
+   inbox, calendar) size themselves with these instead of guessing. */
+@utility h-shell {
+  height: calc(100dvh - var(--shell-top, 0px) - var(--shell-bottom, 0px));
+}
+@utility min-h-shell {
+  min-height: calc(100dvh - var(--shell-top, 0px) - var(--shell-bottom, 0px));
+}
+@utility max-h-shell {
+  max-height: calc(100dvh - var(--shell-top, 0px) - var(--shell-bottom, 0px));
+}
+
+/* Safe-area helpers for the installed PWA */
+@utility pt-safe {
+  padding-top: env(safe-area-inset-top, 0px);
+}
+@utility pb-safe {
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+@utility mb-safe {
+  margin-bottom: env(safe-area-inset-bottom, 0px);
+}
+/* Side notches on a phone held sideways. */
+@utility pl-safe {
+  padding-left: env(safe-area-inset-left, 0px);
+}
+@utility pr-safe {
+  padding-right: env(safe-area-inset-right, 0px);
+}
+@utility px-safe {
+  padding-left: env(safe-area-inset-left, 0px);
+  padding-right: env(safe-area-inset-right, 0px);
+}
+
+/* Soft dotted / grid backdrops for hero and empty areas */
+@utility bg-dots {
+  background-image: radial-gradient(
+    color-mix(in srgb, var(--foreground) 14%, transparent) 1px,
+    transparent 1px
+  );
+  background-size: 18px 18px;
+}
+@utility bg-grid {
+  background-image:
+    linear-gradient(to right, color-mix(in srgb, var(--foreground) 6%, transparent) 1px, transparent 1px),
+    linear-gradient(to bottom, color-mix(in srgb, var(--foreground) 6%, transparent) 1px, transparent 1px);
+  background-size: 32px 32px;
+}
+
+/* Fade the edges of horizontally scrolling rows */
+@utility mask-fade-x {
+  mask-image: linear-gradient(to right, transparent, black 24px, black calc(100% - 24px), transparent);
+}
+@utility mask-fade-b {
+  mask-image: linear-gradient(to bottom, black calc(100% - 48px), transparent);
+}
+
+/* Toast placement (the viewport itself is vendored — src/components/ui/toast.tsx).
+   - Phones show toasts at the top (see src/app/app.tsx): keep them below the notch.
+   - While a right-hand sheet is open, its footer holds the primary action exactly
+     where bottom-right toasts land, so they wait bottom-left until it closes
+     (`body[data-right-sheet]` is set by SheetPopup in src/components/ui/sheet.tsx).
+   Never use `body:has(…)` or a `:has()` followed by a descendant/child step in
+   global CSS: Chrome then restyles the whole page on every DOM change. */
+[data-slot="toast-viewport"][data-position^="top"] {
+  top: calc(var(--toast-inset) + env(safe-area-inset-top, 0px));
+}
+body[data-right-sheet] [data-slot="toast-viewport"][data-position="bottom-right"] {
+  right: auto;
+  left: var(--toast-inset);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    scroll-behavior: auto !important;
+  }
+}
